@@ -17,7 +17,7 @@ nodes = sys.modules['parity_comfy.nodes']
 client_module = sys.modules['parity_comfy.client']
 Client = client_module.AceDataWanClient
 EXPECTED_TOOLS = ['wan3_generate', 'wan_generate_video', 'wan_task_retrieve', 'wan_tasks_retrieve_batch']
-EXPECTED_MODELS = ['wan2.6-i2v', 'wan2.6-i2v-flash', 'wan2.6-r2v', 'wan2.6-t2v', 'wan3.0-video']
+EXPECTED_MODELS = ['wan2.6-i2v', 'wan2.6-i2v-flash', 'wan2.6-r2v', 'wan2.6-t2v', 'wan3.0-video', 'happywan']
 
 
 class ParityTests(unittest.TestCase):

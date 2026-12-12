@@ -2,36 +2,89 @@
 
 TASK_PATH = "/wan/tasks"
 
-ENDPOINTS = {
-    "wan_generate_video": {
-        "method": "POST",
-        "path": "/wan/videos",
-        "operation": "generate",
-        "schema": {
-            "type": "object",
-            "required": ["model"],
+
+HAPPYWAN_SCHEMA = {
+    "type": "object",
+    "required": ["model"],
+    "properties": {
+        "audio": {"type": "boolean", "default": False},
+        "prompt_extend": {"type": "boolean", "default": False},
+        "action": {
+            "enum": ["text2video", "image2video"],
+            "type": "string",
+            "default": "text2video",
+        },
+        "resolution": {"enum": ["480P", "720P", "1080P"], "type": "string"},
+        "shot_type": {"enum": ["single", "multi"], "type": "string"},
+        "duration": {
+            "type": "number",
+            "oneOf": [
+                {"type": "integer", "minimum": 2, "maximum": 45},
+                {"type": "integer", "enum": [-1]},
+            ],
+        },
+        "prompt": {"type": "string"},
+        "negative_prompt": {"type": "string"},
+        "size": {"type": "string"},
+        "audio_url": {"type": "string"},
+        "reference_video_urls": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "format": "uri"},
+        },
+        "model": {
+            "enum": [
+                "wan2.6-i2v",
+                "wan2.6-r2v",
+                "wan2.6-i2v-flash",
+                "wan2.6-t2v",
+                "wan3.0-video",
+                "happywan",
+            ],
+            "type": "string",
+        },
+        "callback_url": {"type": "string"},
+        "async": {"type": "boolean"},
+        "image_url": {"type": "string"},
+        "media": {
+            "type": "array",
+            "maxItems": 70,
+            "items": {
+                "type": "object",
+                "required": ["type", "url"],
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "first_frame",
+                            "last_frame",
+                            "reference_image",
+                            "reference_video",
+                            "reference_audio",
+                            "file",
+                            "link",
+                        ],
+                    },
+                    "url": {"type": "string"},
+                },
+            },
+        },
+        "ratio": {
+            "type": "string",
+            "enum": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+        },
+        "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+        "watermark": {"type": "boolean", "default": False},
+        "reference_task_type": {
+            "type": "string",
+            "enum": ["auto", "reference", "edit", "extend"],
+        },
+        "return_last_frame": {"type": "boolean", "default": False},
+        "output_format": {"type": "string", "enum": ["mp4", "mov"]},
+    },
+    "oneOf": [
+        {
             "properties": {
-                "audio": {"type": "boolean"},
-                "prompt_extend": {"type": "boolean"},
-                "action": {"enum": ["text2video", "image2video"], "type": "string"},
-                "resolution": {"enum": ["480P", "720P", "1080P"], "type": "string"},
-                "shot_type": {"enum": ["single", "multi"], "type": "string"},
-                "duration": {
-                    "type": "number",
-                    "oneOf": [
-                        {"type": "integer", "minimum": 2, "maximum": 30},
-                        {"type": "integer", "enum": [-1]},
-                    ],
-                },
-                "prompt": {"type": "string"},
-                "negative_prompt": {"type": "string"},
-                "size": {"type": "string"},
-                "audio_url": {"type": "string"},
-                "reference_video_urls": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {"type": "string", "format": "uri"},
-                },
                 "model": {
                     "enum": [
                         "wan2.6-i2v",
@@ -39,105 +92,49 @@ ENDPOINTS = {
                         "wan2.6-i2v-flash",
                         "wan2.6-t2v",
                         "wan3.0-video",
-                    ],
-                    "type": "string",
+                    ]
                 },
-                "callback_url": {"type": "string"},
-                "async": {"type": "boolean"},
-                "image_url": {"type": "string"},
+                "duration": {"maximum": 30},
+                "media": {"maxItems": 10},
+                "ratio": {"enum": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"]},
+            }
+        },
+        {
+            "properties": {
+                "model": {"enum": ["happywan"]},
+                "prompt": {"maxLength": 25000},
                 "media": {
-                    "type": "array",
-                    "maxItems": 10,
                     "items": {
-                        "type": "object",
-                        "required": ["type", "url"],
                         "properties": {
                             "type": {
-                                "type": "string",
                                 "enum": [
                                     "first_frame",
                                     "last_frame",
                                     "reference_image",
                                     "reference_video",
                                     "reference_audio",
-                                    "file",
-                                    "link",
-                                ],
-                            },
-                            "url": {"type": "string"},
-                        },
-                    },
+                                ]
+                            }
+                        }
+                    }
                 },
-                "ratio": {
-                    "type": "string",
-                    "enum": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"],
-                },
-                "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
-                "watermark": {"type": "boolean"},
             },
+            "anyOf": [
+                {"required": ["prompt"], "properties": {"prompt": {"minLength": 1}}},
+                {"required": ["media"], "properties": {"media": {"minItems": 1}}},
+            ],
+            "not": {"required": ["seed"]},
         },
-        "properties": {
-            "audio": {"type": "boolean"},
-            "prompt_extend": {"type": "boolean"},
-            "action": {"enum": ["text2video", "image2video"], "type": "string"},
-            "resolution": {"enum": ["480P", "720P", "1080P"], "type": "string"},
-            "shot_type": {"enum": ["single", "multi"], "type": "string"},
-            "duration": {
-                "type": "number",
-                "oneOf": [
-                    {"type": "integer", "minimum": 2, "maximum": 30},
-                    {"type": "integer", "enum": [-1]},
-                ],
-            },
-            "prompt": {"type": "string"},
-            "negative_prompt": {"type": "string"},
-            "size": {"type": "string"},
-            "audio_url": {"type": "string"},
-            "reference_video_urls": {
-                "type": "array",
-                "minItems": 1,
-                "items": {"type": "string", "format": "uri"},
-            },
-            "model": {
-                "enum": [
-                    "wan2.6-i2v",
-                    "wan2.6-r2v",
-                    "wan2.6-i2v-flash",
-                    "wan2.6-t2v",
-                    "wan3.0-video",
-                ],
-                "type": "string",
-            },
-            "callback_url": {"type": "string"},
-            "async": {"type": "boolean"},
-            "image_url": {"type": "string"},
-            "media": {
-                "type": "array",
-                "maxItems": 10,
-                "items": {
-                    "type": "object",
-                    "required": ["type", "url"],
-                    "properties": {
-                        "type": {
-                            "type": "string",
-                            "enum": [
-                                "first_frame",
-                                "last_frame",
-                                "reference_image",
-                                "reference_video",
-                                "reference_audio",
-                                "file",
-                                "link",
-                            ],
-                        },
-                        "url": {"type": "string"},
-                    },
-                },
-            },
-            "ratio": {"type": "string", "enum": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"]},
-            "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
-            "watermark": {"type": "boolean"},
-        },
+    ],
+}
+
+ENDPOINTS = {
+    "wan_generate_video": {
+        "method": "POST",
+        "path": "/wan/videos",
+        "operation": "generate",
+        "schema": HAPPYWAN_SCHEMA,
+        "properties": HAPPYWAN_SCHEMA["properties"],
         "parameters": [],
         "defaults": {
             "model": "wan2.6-t2v",
@@ -154,137 +151,8 @@ ENDPOINTS = {
         "method": "POST",
         "path": "/wan/videos",
         "operation": "wan3",
-        "schema": {
-            "type": "object",
-            "required": ["model"],
-            "properties": {
-                "audio": {"type": "boolean"},
-                "prompt_extend": {"type": "boolean"},
-                "action": {"enum": ["text2video", "image2video"], "type": "string"},
-                "resolution": {"enum": ["480P", "720P", "1080P"], "type": "string"},
-                "shot_type": {"enum": ["single", "multi"], "type": "string"},
-                "duration": {
-                    "type": "number",
-                    "oneOf": [
-                        {"type": "integer", "minimum": 2, "maximum": 30},
-                        {"type": "integer", "enum": [-1]},
-                    ],
-                },
-                "prompt": {"type": "string"},
-                "negative_prompt": {"type": "string"},
-                "size": {"type": "string"},
-                "audio_url": {"type": "string"},
-                "reference_video_urls": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {"type": "string", "format": "uri"},
-                },
-                "model": {
-                    "enum": [
-                        "wan2.6-i2v",
-                        "wan2.6-r2v",
-                        "wan2.6-i2v-flash",
-                        "wan2.6-t2v",
-                        "wan3.0-video",
-                    ],
-                    "type": "string",
-                },
-                "callback_url": {"type": "string"},
-                "async": {"type": "boolean"},
-                "image_url": {"type": "string"},
-                "media": {
-                    "type": "array",
-                    "maxItems": 10,
-                    "items": {
-                        "type": "object",
-                        "required": ["type", "url"],
-                        "properties": {
-                            "type": {
-                                "type": "string",
-                                "enum": [
-                                    "first_frame",
-                                    "last_frame",
-                                    "reference_image",
-                                    "reference_video",
-                                    "reference_audio",
-                                    "file",
-                                    "link",
-                                ],
-                            },
-                            "url": {"type": "string"},
-                        },
-                    },
-                },
-                "ratio": {
-                    "type": "string",
-                    "enum": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"],
-                },
-                "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
-                "watermark": {"type": "boolean"},
-            },
-        },
-        "properties": {
-            "audio": {"type": "boolean"},
-            "prompt_extend": {"type": "boolean"},
-            "action": {"enum": ["text2video", "image2video"], "type": "string"},
-            "resolution": {"enum": ["480P", "720P", "1080P"], "type": "string"},
-            "shot_type": {"enum": ["single", "multi"], "type": "string"},
-            "duration": {
-                "type": "number",
-                "oneOf": [
-                    {"type": "integer", "minimum": 2, "maximum": 30},
-                    {"type": "integer", "enum": [-1]},
-                ],
-            },
-            "prompt": {"type": "string"},
-            "negative_prompt": {"type": "string"},
-            "size": {"type": "string"},
-            "audio_url": {"type": "string"},
-            "reference_video_urls": {
-                "type": "array",
-                "minItems": 1,
-                "items": {"type": "string", "format": "uri"},
-            },
-            "model": {
-                "enum": [
-                    "wan2.6-i2v",
-                    "wan2.6-r2v",
-                    "wan2.6-i2v-flash",
-                    "wan2.6-t2v",
-                    "wan3.0-video",
-                ],
-                "type": "string",
-            },
-            "callback_url": {"type": "string"},
-            "async": {"type": "boolean"},
-            "image_url": {"type": "string"},
-            "media": {
-                "type": "array",
-                "maxItems": 10,
-                "items": {
-                    "type": "object",
-                    "required": ["type", "url"],
-                    "properties": {
-                        "type": {
-                            "type": "string",
-                            "enum": [
-                                "first_frame",
-                                "last_frame",
-                                "reference_image",
-                                "reference_video",
-                                "reference_audio",
-                                "file",
-                                "link",
-                            ],
-                        },
-                        "url": {"type": "string"},
-                    },
-                },
-            },
-            "ratio": {"type": "string", "enum": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"]},
-            "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
-            "watermark": {"type": "boolean"},
-        },
+        "schema": HAPPYWAN_SCHEMA,
+        "properties": HAPPYWAN_SCHEMA["properties"],
         "parameters": [],
         "defaults": {
             "model": "wan3.0-video",
