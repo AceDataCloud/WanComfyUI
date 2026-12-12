@@ -84,3 +84,7 @@ python -m py_compile __init__.py client.py api_contracts.py nodes.py
 ```
 
 `pyproject.toml` declares short Registry ID `wan`, publisher `acedatacloud`, and the [Wan product icon](assets/logo-400.png).
+
+## HappyWan Standard
+
+Select `happywan` and supply text, first/last frames or reference media. Output can be 2–45 seconds or automatic. For editing or extension supply a reference video and `reference_task_type`; use `output_format` for MOV or `return_last_frame` for the final still. Retrieve the original task ID to get the video.
