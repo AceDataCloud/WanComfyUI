@@ -40,6 +40,8 @@ HAPPYWAN_SCHEMA = {
                 "wan2.6-t2v",
                 "wan3.0-video",
                 "happywan",
+                "happywan-prime",
+                "wan3.0-video-prime",
             ],
             "type": "string",
         },
@@ -92,6 +94,7 @@ HAPPYWAN_SCHEMA = {
                         "wan2.6-i2v-flash",
                         "wan2.6-t2v",
                         "wan3.0-video",
+                        "wan3.0-video-prime",
                     ]
                 },
                 "duration": {"maximum": 30},
@@ -101,7 +104,7 @@ HAPPYWAN_SCHEMA = {
         },
         {
             "properties": {
-                "model": {"enum": ["happywan"]},
+                "model": {"enum": ["happywan", "happywan-prime"]},
                 "prompt": {"maxLength": 25000},
                 "media": {
                     "items": {
